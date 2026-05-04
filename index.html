@@ -1,0 +1,1277 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ihr Unternehmen – Garten & Landschaftsbau</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+
+    /* ═══ RESET ═══ */
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior: auto; }
+
+    /* ═══ DESIGN TOKENS ═══ */
+    :root {
+      --bark:      #0F0D0A;
+      --bark-mid:  #1A1510;
+      --cream:     #F7F3ED;
+      --sand:      #E8E0D0;
+      --moss:      #1C2B1F;
+      --moss-mid:  #253320;
+      --gold:      #B8A06A;
+      --gold-mid:  #8B7355;
+      --green:     #4A5D4E;
+      --muted:     #9A8A72;
+      --gray:      #6F6F6F;
+    }
+
+    /* ═══ ANIMATIONS ═══ */
+    @keyframes fadeRise {
+      from { opacity:0; transform:translateY(20px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    @keyframes marqueeLeft  { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+    @keyframes marqueeRight { from{transform:translateX(-50%)} to{transform:translateX(0)} }
+    @keyframes meshFloat {
+      0%   { transform:translate(0,0) scale(1); }
+      100% { transform:translate(8%,8%) scale(1.12); }
+    }
+    @keyframes floatLeaf {
+      0%,100% { transform:rotate(20deg) translateY(0); }
+      50%      { transform:rotate(24deg) translateY(-12px); }
+    }
+    @keyframes pulseDot {
+      0%,100% { opacity:.4; transform:scale(1); }
+      50%      { opacity:1;  transform:scale(1.4); }
+    }
+    @keyframes scrollPulse {
+      0%,100% { opacity:.3; transform:translateX(0); }
+      50%      { opacity:1;  transform:translateX(6px); }
+    }
+
+    .animate-fade-rise        { opacity:0; animation:fadeRise .8s ease-out forwards; }
+    .animate-fade-rise-delay  { opacity:0; animation:fadeRise .8s ease-out .2s forwards; }
+    .animate-fade-rise-delay-2{ opacity:0; animation:fadeRise .8s ease-out .4s forwards; }
+
+    /* ═══ BASE ═══ */
+    body {
+      background: #fff;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ═══ GRAIN MIXIN — applied via pseudo on each section ═══ */
+    .grain::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px;
+      opacity: 0;
+    }
+    .grain-dark::before { opacity: .055; }
+
+    /* ═══ CUSTOM CURSOR ═══ */
+    #cursor-dot {
+      position:fixed; width:10px; height:10px;
+      background: #000; border-radius:50%;
+      pointer-events:none; z-index:9999;
+      transform:translate(-50%,-50%);
+      transition: width .25s, height .25s, background .25s;
+      mix-blend-mode: difference;
+    }
+    #cursor-ring {
+      position:fixed; width:38px; height:38px;
+      border:1px solid rgba(0,0,0,.3); border-radius:50%;
+      pointer-events:none; z-index:9998;
+      transform:translate(-50%,-50%);
+    }
+    body.cursor-dark #cursor-dot  { background: var(--cream); }
+    body.cursor-dark #cursor-ring { border-color: rgba(247,243,237,.3); }
+    body.cursor-hover #cursor-dot { width:28px; height:28px; }
+
+    /* ═══ PROGRESS BAR ═══ */
+    #progress-bar {
+      position:fixed; top:0; left:0; height:2px; width:0%;
+      background: linear-gradient(90deg, var(--green) 0%, var(--gold-mid) 50%, var(--gold) 100%);
+      z-index:9997; pointer-events:none;
+    }
+
+    /* ═══ NAV DOT INDICATOR ═══ */
+    #nav-dots {
+      position:fixed; right:28px; top:50%;
+      transform:translateY(-50%);
+      z-index:500; display:flex; flex-direction:column; gap:14px;
+    }
+    .nav-dot {
+      width:8px; height:8px; border-radius:50%;
+      border:1px solid var(--gray);
+      background:transparent;
+      cursor:none; position:relative;
+      transition: border-color .3s, transform .3s, background .3s;
+    }
+    .nav-dot.active { background:var(--gold-mid); border-color:var(--gold-mid); transform:scale(1.4); }
+    .nav-dot-label {
+      position:absolute; right:20px; top:50%; transform:translateY(-50%);
+      background:var(--cream); color:#000;
+      font-family:'Inter',sans-serif; font-size:10px; font-weight:500;
+      letter-spacing:.1em; text-transform:uppercase;
+      padding:4px 10px; white-space:nowrap;
+      opacity:0; pointer-events:none;
+      transition:opacity .2s;
+    }
+    .nav-dot:hover .nav-dot-label { opacity:1; }
+
+    /* ═══ PAGE NUMBER ═══ */
+    #page-num {
+      position:fixed; bottom:32px; right:32px; z-index:500;
+      font-family:'Instrument Serif',serif; font-size:.875rem;
+      color:var(--gray); letter-spacing:.05em;
+    }
+    body.page-dark #page-num { color:var(--muted); }
+
+    /* ═══════════════════════════════════════════
+       HERO
+    ═══════════════════════════════════════════ */
+    #container {
+      position:relative; min-height:100vh; width:100%; overflow:hidden;
+      background:#fff; /* ivy stays inside */
+    }
+    #video-layer {
+      position:absolute; top:300px; right:0; bottom:0; left:0; z-index:0;
+    }
+    #bg-video {
+      position:absolute; inset:0; width:100%; height:100%;
+      object-fit:cover; opacity:0;
+    }
+    #gradient-overlay {
+      position:absolute; inset:0; z-index:1; pointer-events:none;
+      background: linear-gradient(to bottom, #fff 0%, transparent 28%, transparent 72%, #fff 100%);
+    }
+    #navbar {
+      position:relative; z-index:10; width:100%;
+    }
+    #navbar-inner {
+      display:flex; justify-content:space-between; align-items:center;
+      padding:24px 32px; max-width:80rem; margin:0 auto;
+    }
+    #logo {
+      font-family:'Instrument Serif',serif; font-size:1.875rem;
+      letter-spacing:-.025em; color:#000; text-decoration:none; line-height:1;
+    }
+    #logo sup { font-size:.45em; vertical-align:super; }
+    #nav-links {
+      display:flex; align-items:center; gap:32px; list-style:none;
+    }
+    #nav-links a {
+      font-family:'Inter',sans-serif; font-size:.875rem;
+      text-decoration:none; transition:color .2s;
+    }
+    #nav-links a.active     { color:#000; }
+    #nav-links a:not(.active){ color:var(--gray); }
+    #nav-links a:not(.active):hover { color:#000; }
+    #nav-cta {
+      font-family:'Inter',sans-serif; font-size:.875rem;
+      background: linear-gradient(135deg, var(--green) 0%, var(--gold-mid) 100%);
+      color:#fff; border:none; border-radius:9999px;
+      padding:10px 24px; cursor:none;
+      transition:transform .2s ease, box-shadow .2s ease;
+    }
+    #nav-cta:hover { transform:scale(1.03); box-shadow:0 4px 20px rgba(139,115,85,.35); }
+
+    #hero {
+      position:relative; z-index:10;
+      display:flex; flex-direction:column; align-items:center;
+      justify-content:center; text-align:center;
+      padding-top:calc(8rem - 75px); padding-bottom:160px;
+      padding-left:24px; padding-right:24px;
+    }
+    #headline {
+      font-family:'Instrument Serif',serif; font-weight:400;
+      font-size:clamp(3rem,8vw,6rem); max-width:80rem;
+      line-height:.95; letter-spacing:-2.46px; color:#000;
+    }
+    #headline em { color:#4A5D4E; font-style:italic; }
+    #description {
+      font-family:'Inter',sans-serif;
+      font-size:clamp(1rem,1.5vw,1.125rem);
+      max-width:42rem; margin-top:32px;
+      line-height:1.625; color:var(--gray);
+    }
+    #hero-cta {
+      font-family:'Inter',sans-serif; font-size:1rem;
+      background: linear-gradient(135deg, var(--green) 0%, var(--gold-mid) 100%);
+      color:#fff; border:none; border-radius:9999px;
+      padding:20px 56px; margin-top:48px; cursor:none;
+      transition:transform .2s ease, box-shadow .3s ease;
+      letter-spacing:.02em;
+    }
+    #hero-cta:hover { transform:scale(1.03); box-shadow:0 8px 40px rgba(74,93,78,.4); }
+
+    /* ═══ WAVE DIVIDERS ═══ */
+    .wave-divider { display:block; width:100%; overflow:hidden; line-height:0; }
+    .wave-divider svg { display:block; width:100%; }
+
+    /* ═══════════════════════════════════════════
+       MARQUEE (between hero & leistungen)
+    ═══════════════════════════════════════════ */
+    #marquee-wrap {
+      position:relative; z-index:20; overflow:hidden;
+      background:#fff;
+      border-top:1px solid rgba(0,0,0,.08);
+      border-bottom:1px solid rgba(0,0,0,.08);
+      padding:12px 0;
+    }
+    .marquee-row { display:flex; white-space:nowrap; }
+    .marquee-row-1 { animation:marqueeLeft 40s linear infinite; }
+    .marquee-row-2 { animation:marqueeRight 35s linear infinite; margin-top:8px; }
+    .marquee-item {
+      font-family:'Inter',sans-serif; font-size:10px; font-weight:500;
+      letter-spacing:.22em; text-transform:uppercase;
+      color:var(--gray); padding:0 24px;
+    }
+    .marquee-sep { color:var(--gold-mid); }
+
+    /* ═══════════════════════════════════════════
+       SECTION 02 — LEISTUNGEN  (Bark dark)
+    ═══════════════════════════════════════════ */
+    #leistungen {
+      position:relative; height:100vh; width:100%;
+      background:var(--bark); z-index:20; overflow:hidden;
+    }
+    #leistungen.grain.grain-dark::before { z-index:2; }
+
+    .leistungen-track {
+      display:flex; height:100%; width:600vw; position:relative; z-index:3;
+    }
+    .leistung-panel {
+      position:relative; width:100vw; height:100vh;
+      flex-shrink:0; overflow:hidden;
+      display:flex; flex-direction:column; justify-content:flex-end;
+      padding:8vw 7vw;
+    }
+    .leistung-panel:nth-child(even) { background:var(--bark-mid); }
+
+    .leistung-bg {
+      position:absolute; inset:0; width:100%; height:100%;
+      object-fit:cover; z-index:0;
+      transition:transform 8s ease;
+    }
+    .leistung-panel:hover .leistung-bg { transform:scale(1.04); }
+
+    /* Dark gradient overlay on image — content side left/bottom */
+    .leistung-panel::after {
+      content:''; position:absolute; inset:0; z-index:1;
+      background:linear-gradient(135deg,
+        rgba(15,13,10,.93) 0%,
+        rgba(15,13,10,.70) 55%,
+        rgba(15,13,10,.25) 100%);
+    }
+
+    .leistung-number {
+      position:absolute; top:4vw; left:3vw;
+      font-family:'Instrument Serif',serif; font-size:22vw;
+      line-height:.8; color:var(--gold); opacity:.07;
+      z-index:2; pointer-events:none;
+      transition:opacity .6s ease;
+    }
+    .leistung-panel.is-active .leistung-number { opacity:.16; }
+
+    .leistung-content {
+      position:relative; z-index:3;
+    }
+
+    /* Eyebrow line */
+    .leistung-eyebrow {
+      display:flex; align-items:center; gap:12px; margin-bottom:20px;
+    }
+    .leistung-eyebrow-line {
+      width:0; height:3px; background:var(--gold);
+      display:block;
+    }
+    .leistung-eyebrow-text {
+      font-family:'Inter',sans-serif; font-size:10px; font-weight:500;
+      letter-spacing:.3em; text-transform:uppercase; color:var(--gold);
+      opacity:0;
+    }
+
+    .leistung-title {
+      font-family:'Instrument Serif',serif;
+      font-size:clamp(3.5rem,7vw,7.5rem);
+      line-height:.95; color:var(--cream);
+      margin-bottom:1.5rem; overflow:hidden;
+    }
+    .leistung-title .char {
+      display:inline-block;
+      transform:translateY(110%); opacity:0;
+    }
+
+    .leistung-desc {
+      font-family:'Inter',sans-serif; font-size:1.05rem;
+      color:var(--muted); max-width:400px; line-height:1.6; opacity:0;
+      transform:translateX(-16px);
+    }
+
+    /* Scroll hint */
+    #scroll-hint-h {
+      position:absolute; bottom:40px; left:50%;
+      transform:translateX(-50%); z-index:10;
+      display:flex; align-items:center; gap:12px;
+    }
+    #scroll-hint-h span {
+      font-family:'Inter',sans-serif; font-size:10px; font-weight:500;
+      letter-spacing:.25em; text-transform:uppercase; color:var(--muted);
+    }
+    #scroll-hint-h .hint-arrow {
+      width:24px; height:1px; background:var(--gold);
+      animation:scrollPulse 1.8s ease-in-out infinite;
+    }
+
+    /* Wave out of leistungen into about */
+    #wave-leistungen-about { background:var(--bark); }
+    #wave-leistungen-about svg { fill:var(--cream); }
+
+    /* ═══════════════════════════════════════════
+       SECTION 03 — ÜBER UNS  (Cream warm)
+    ═══════════════════════════════════════════ */
+    #about {
+      position:relative; width:100%; background:#FFFFFF; z-index:20;
+      padding:140px 24px 160px; overflow:hidden;
+    }
+    .about-inner {
+      max-width:80rem; margin:0 auto;
+      display:flex; gap:80px; align-items:flex-start;
+    }
+    .about-left { flex:6; display:flex; flex-direction:column; }
+    .about-right { flex:4; position:relative; display:flex; gap:20px; align-items:flex-end; }
+
+    .about-eyebrow {
+      display:flex; align-items:center; gap:12px; margin-bottom:32px;
+    }
+    .about-eyebrow-line {
+      height:1px; background:var(--gold-mid);
+      width:0; display:block;
+    }
+    .about-eyebrow-text {
+      font-family:'Inter',sans-serif; font-size:10px; font-weight:500;
+      letter-spacing:.3em; text-transform:uppercase; color:var(--gold-mid);
+      opacity:0;
+    }
+
+    .about-headline {
+      font-family:'Instrument Serif',serif;
+      font-size:clamp(3rem,6vw,6rem);
+      line-height:.92; font-weight:400; color:#000;
+      margin-bottom:40px;
+    }
+    .line-wrap { overflow:hidden; }
+    .line-wrap .line { transform:translateY(100%); opacity:0; display:block; }
+
+    .about-body {
+      font-family:'Inter',sans-serif; font-size:1.1rem;
+      color:var(--gray); max-width:480px;
+      line-height:1.75; margin-bottom:64px;
+      transform:translateY(20px); opacity:0;
+    }
+
+    .about-counters { display:flex; gap:0; flex-wrap:wrap; }
+    .counter-item {
+      display:flex; flex-direction:column; gap:6px;
+      padding:0 40px 0 0;
+    }
+    .counter-item:not(:last-child) {
+      border-right:1px solid rgba(0,0,0,0.1);
+      margin-right:40px;
+    }
+    .counter-number {
+      font-family:'Instrument Serif',serif; font-size:3.2rem;
+      line-height:1; color:var(--green);
+    }
+    .counter-label {
+      font-family:'Inter',sans-serif; font-size:10px; font-weight:500;
+      color:var(--muted); text-transform:uppercase; letter-spacing:.15em;
+    }
+
+    /* Right column images */
+    .about-right .img-wrapper {
+      width:50%; position:relative; overflow:hidden;
+    }
+    .about-right .img-top  { transform:translateY(0); }
+    .about-right .img-bottom { transform:translateY(80px); }
+    .about-right img {
+      width:100%; aspect-ratio:3/4; object-fit:cover; display:block;
+      outline:2px solid var(--sand); outline-offset:6px;
+    }
+
+    /* Floating quote block */
+    .about-quote {
+      position:absolute; bottom:-40px; left:-30px; z-index:10;
+      background:var(--moss); padding:24px 28px; max-width:220px;
+      opacity:0; transform:translateY(20px);
+    }
+    .about-quote-star {
+      color:var(--gold); font-size:1rem; margin-bottom:8px; display:block;
+    }
+    .about-quote p {
+      font-family:'Instrument Serif',serif; font-style:italic;
+      font-size:1.15rem; color:var(--cream); line-height:1.4;
+    }
+
+    /* Botanical leaf SVG decoration */
+    .botanical-leaf {
+      position:absolute; top:60px; right:-20px;
+      width:280px; height:280px; opacity:.12;
+      animation:floatLeaf 20s ease-in-out infinite;
+      pointer-events:none; z-index:0;
+    }
+
+    /* Wave out of about */
+    #wave-about-ref { background:#FFFFFF; }
+    #wave-about-ref svg { fill:#FFFFFF; }
+
+    /* ═══════════════════════════════════════════
+       SECTION 04 — REFERENZEN  (Sand)
+    ═══════════════════════════════════════════ */
+    #referenzen {
+      position:relative; width:100%; background:#FFFFFF; z-index:20;
+      padding:140px 24px 160px;
+    }
+    .referenzen-inner { max-width:80rem; margin:0 auto; }
+
+    .ref-header { margin-bottom:80px; }
+    .ref-eyebrow {
+      display:flex; align-items:center; gap:12px; margin-bottom:24px;
+    }
+    .ref-eyebrow-line { height:1px; background:var(--gold-mid); width:0; }
+    .ref-eyebrow-text {
+      font-family:'Inter',sans-serif; font-size:10px; font-weight:500;
+      letter-spacing:.3em; text-transform:uppercase;
+      color:var(--gold-mid); opacity:0;
+    }
+
+    .ref-title {
+      font-family:'Instrument Serif',serif;
+      font-size:clamp(3rem,5.5vw,5.5rem);
+      line-height:.95; color:#000;
+    }
+    .ref-title em { color:var(--gold-mid); font-style:italic; }
+
+    /* Bento Grid */
+    .bento-grid {
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      grid-template-rows:320px 320px 340px;
+      gap:10px;
+    }
+    .bento-a { grid-column:1/4; grid-row:1/3; }
+    .bento-b { grid-column:4;   grid-row:1; }
+    .bento-c { grid-column:4;   grid-row:2; background:var(--green); display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:none; }
+    .bento-d { grid-column:1/3; grid-row:3; }
+    .bento-e { grid-column:3/5; grid-row:3; }
+
+    .bento-c-num {
+      font-family:'Instrument Serif',serif; font-size:4.5rem;
+      line-height:1; color:var(--cream); letter-spacing:-.03em;
+    }
+    .bento-c-label {
+      font-family:'Inter',sans-serif; font-size:10px; font-weight:500;
+      letter-spacing:.2em; text-transform:uppercase;
+      color:var(--muted); margin-top:8px; text-align:center;
+      line-height:1.5;
+    }
+    .bento-c-arrow {
+      width:20px; height:1px; background:var(--gold);
+      margin-top:20px; align-self:flex-end; margin-right:20px;
+    }
+
+    .ref-item {
+      position:relative; overflow:hidden;
+      background:#111; opacity:0; transform:translateY(40px);
+    }
+    .ref-item img {
+      width:100%; height:100%; object-fit:cover;
+      transition:transform .9s cubic-bezier(.25,1,.5,1);
+    }
+    .ref-item:hover img { transform:scale(1.06); }
+    .ref-overlay {
+      position:absolute; inset:0;
+      background:linear-gradient(to top, rgba(15,13,10,.85) 0%, transparent 60%);
+      display:flex; align-items:flex-end; padding:32px;
+      clip-path:polygon(0 100%,100% 100%,100% 100%,0 100%);
+      transition:clip-path .7s cubic-bezier(.77,0,.175,1);
+    }
+    .ref-item:hover .ref-overlay {
+      clip-path:polygon(0 0,100% 0,100% 100%,0 100%);
+    }
+    .ref-label {
+      font-family:'Instrument Serif',serif; font-style:italic;
+      font-size:2rem; color:#fff; line-height:1.1;
+      transform:translateY(14px); opacity:0;
+      transition:transform .5s cubic-bezier(.25,1,.5,1) .1s, opacity .5s ease .1s;
+    }
+    .ref-item:hover .ref-label { transform:translateY(0); opacity:1; }
+
+    /* Botanical dot ring decoration */
+    .ref-dot-ring-hidden {
+      position:absolute; top:40px; right:60px;
+      width:120px; height:120px; opacity:.1;
+      pointer-events:none; z-index:0;
+    }
+
+    /* Wave out of referenzen */
+    #wave-ref-prozess { background:#FFFFFF; }
+    #wave-ref-prozess svg { fill:#1C2B1F; }
+
+  </style>
+</head>
+<body>
+
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+<div id="progress-bar"></div>
+
+<!-- Nav Dot Indicator -->
+<nav id="nav-dots">
+  <div class="nav-dot active" data-section="container">
+    <span class="nav-dot-label">Start</span>
+  </div>
+  <div class="nav-dot" data-section="leistungen">
+    <span class="nav-dot-label">Leistungen</span>
+  </div>
+  <div class="nav-dot" data-section="about">
+    <span class="nav-dot-label">Über uns</span>
+  </div>
+  <div class="nav-dot" data-section="referenzen">
+    <span class="nav-dot-label">Referenzen</span>
+  </div>
+  <div class="nav-dot" data-section="prozess">
+    <span class="nav-dot-label">Prozess</span>
+  </div>
+  <div class="nav-dot" data-section="kontakt">
+    <span class="nav-dot-label">Kontakt</span>
+  </div>
+</nav>
+
+<div id="page-num">01 / 06</div>
+
+<!-- ░░ SECTION 01 — HERO ░░ -->
+<div id="container">
+  <div id="video-layer">
+    <video id="bg-video" muted playsinline preload="auto" src="background.mp4"></video>
+    <div id="gradient-overlay"></div>
+  </div>
+
+  <nav id="navbar">
+    <div id="navbar-inner">
+      <a href="#" id="logo">Ihr Unternehmen<sup>®</sup></a>
+      <ul id="nav-links">
+        <li><a href="#" class="active">Start</a></li>
+        <li><a href="#leistungen">Leistungen</a></li>
+        <li><a href="#referenzen">Referenzen</a></li>
+        <li><a href="#about">Über uns</a></li>
+        <li><a href="#kontakt">Kontakt</a></li>
+      </ul>
+      <button id="nav-cta">Beratung anfragen</button>
+    </div>
+  </nav>
+
+  <section id="hero">
+    <h1 id="headline" class="animate-fade-rise">
+      Wir formen <em>Natur,</em><br>
+      wir schaffen <em>Lebensraum.</em>
+    </h1>
+    <p id="description" class="animate-fade-rise-delay">
+      Von der ersten Skizze bis zur letzten Pflanzung gestalten wir Außenanlagen,
+      die begeistern. Terrassen, Wege, Wasserspiele und lebendige Grünräume –
+      handgefertigt für Menschen, die Qualität spüren wollen.
+    </p>
+    <button id="hero-cta" class="animate-fade-rise-delay-2">
+      Projekt starten
+    </button>
+  </section>
+</div>
+
+<!-- ░░ MARQUEE ░░ -->
+<div id="marquee-wrap">
+  <div class="marquee-row marquee-row-1" id="mq1"></div>
+  <div class="marquee-row marquee-row-2" id="mq2"></div>
+</div>
+
+<!-- ░░ WAVE: white → bark ░░ -->
+<div class="wave-divider" style="background:#fff;">
+  <svg viewBox="0 0 1440 80" preserveAspectRatio="none" height="80">
+    <path fill="#0F0D0A" d="M0,40 C240,80 480,0 720,40 C960,80 1200,0 1440,40 L1440,80 L0,80 Z"/>
+  </svg>
+</div>
+
+<!-- ░░ SECTION 02 — LEISTUNGEN ░░ -->
+<section id="leistungen" class="grain grain-dark">
+
+  <div class="leistungen-track">
+
+    <div class="leistung-panel">
+      <img src="service_01.png" alt="Gartengestaltung" class="leistung-bg" />
+      <div class="leistung-number">01</div>
+      <div class="leistung-content">
+        <div class="leistung-eyebrow">
+          <span class="leistung-eyebrow-line"></span>
+          <span class="leistung-eyebrow-text">Leistung</span>
+        </div>
+        <h2 class="leistung-title">Gartengestaltung</h2>
+        <p class="leistung-desc">Räume, die durch ihre Stille sprechen.</p>
+      </div>
+    </div>
+
+    <div class="leistung-panel">
+      <img src="service_02.png" alt="Terrassenbau" class="leistung-bg" />
+      <div class="leistung-number">02</div>
+      <div class="leistung-content">
+        <div class="leistung-eyebrow">
+          <span class="leistung-eyebrow-line"></span>
+          <span class="leistung-eyebrow-text">Leistung</span>
+        </div>
+        <h2 class="leistung-title">Terrassenbau</h2>
+        <p class="leistung-desc">Stein trifft auf den Begriff von Zuhause.</p>
+      </div>
+    </div>
+
+    <div class="leistung-panel">
+      <img src="service_03.png" alt="Pflasterarbeiten" class="leistung-bg" />
+      <div class="leistung-number">03</div>
+      <div class="leistung-content">
+        <div class="leistung-eyebrow">
+          <span class="leistung-eyebrow-line"></span>
+          <span class="leistung-eyebrow-text">Leistung</span>
+        </div>
+        <h2 class="leistung-title">Pflasterarbeiten</h2>
+        <p class="leistung-desc">Wege mit Geschichte, bevor sie begangen werden.</p>
+      </div>
+    </div>
+
+    <div class="leistung-panel">
+      <img src="service_04.png" alt="Bewässerung" class="leistung-bg" />
+      <div class="leistung-number">04</div>
+      <div class="leistung-content">
+        <div class="leistung-eyebrow">
+          <span class="leistung-eyebrow-line"></span>
+          <span class="leistung-eyebrow-text">Leistung</span>
+        </div>
+        <h2 class="leistung-title">Bewässerung</h2>
+        <p class="leistung-desc">Präzision, die man nicht sieht — aber spürt.</p>
+      </div>
+    </div>
+
+    <div class="leistung-panel">
+      <img src="service_05.png" alt="Gehölzschnitt" class="leistung-bg" />
+      <div class="leistung-number">05</div>
+      <div class="leistung-content">
+        <div class="leistung-eyebrow">
+          <span class="leistung-eyebrow-line"></span>
+          <span class="leistung-eyebrow-text">Leistung</span>
+        </div>
+        <h2 class="leistung-title">Gehölzschnitt</h2>
+        <p class="leistung-desc">Form ist das Ergebnis von Geduld.</p>
+      </div>
+    </div>
+
+    <div class="leistung-panel">
+      <img src="service_06.png" alt="Poolanlagen" class="leistung-bg" />
+      <div class="leistung-number">06</div>
+      <div class="leistung-content">
+        <div class="leistung-eyebrow">
+          <span class="leistung-eyebrow-line"></span>
+          <span class="leistung-eyebrow-text">Leistung</span>
+        </div>
+        <h2 class="leistung-title">Poolanlagen</h2>
+        <p class="leistung-desc">Das Rauschen des Wassers als täglicher Reset.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="scroll-hint-h">
+    <span>Scrollen Sie weiter</span>
+    <div class="hint-arrow"></div>
+  </div>
+
+  <!-- Botanical: Rose unten rechts -->
+  <img
+    src="botanical_rose.png"
+    id="botanical-rose" style="mix-blend-mode:multiply;
+    alt=""
+    aria-hidden="true"
+    style="
+      position:absolute;
+      bottom:0;
+      right:0;
+      width:300px;
+      max-width:24vw;
+      z-index:2;
+      pointer-events:none;
+      user-select:none;
+      object-fit:contain;
+      object-position:bottom right;
+    "
+  />
+
+</section>
+
+<!-- ░░ WAVE: bark → cream ░░ -->
+<div class="wave-divider" style="background:var(--bark);">
+  <svg viewBox="0 0 1440 80" preserveAspectRatio="none" height="80">
+    <path fill="#F7F3ED" d="M0,20 C360,70 720,0 1080,50 C1260,75 1380,30 1440,20 L1440,80 L0,80 Z"/>
+  </svg>
+</div>
+
+<!-- ░░ SECTION 03 — ÜBER UNS ░░ -->
+<section id="about" class="grain">
+
+  <!-- Botanical leaf SVG bg decoration -->
+  <svg class="botanical-leaf" viewBox="0 0 200 200" fill="none" stroke="#8B7355" stroke-width="1">
+    <path d="M100,10 C150,10 190,50 190,100 C190,150 150,190 100,190 C50,190 10,150 10,100 C10,50 50,10 100,10 Z"/>
+    <path d="M100,10 L100,190"/>
+    <path d="M100,50 C120,60 140,80 150,100"/>
+    <path d="M100,50 C80,60 60,80 50,100"/>
+    <path d="M100,80 C115,88 128,98 135,115"/>
+    <path d="M100,80 C85,88 72,98 65,115"/>
+    <path d="M100,110 C110,116 118,126 120,140"/>
+    <path d="M100,110 C90,116 82,126 80,140"/>
+  </svg>
+
+  <div class="about-inner">
+
+    <div class="about-left">
+      <div class="about-eyebrow">
+        <span class="about-eyebrow-line"></span>
+        <span class="about-eyebrow-text">Seit 1999</span>
+      </div>
+      <h2 class="about-headline">
+        <div class="line-wrap"><span class="line">Seit 1999 formen wir,</span></div>
+        <div class="line-wrap"><span class="line">was bleibt.</span></div>
+      </h2>
+      <p class="about-body">
+        Jeder Garten ist ein Versprechen. An die Natur, an die Menschen,
+        die in ihm leben werden. Wir planen nicht für den nächsten Sommer —
+        wir bauen für die nächste Generation.
+      </p>
+      <div class="about-counters">
+        <div class="counter-item">
+          <div class="counter-number"><span class="count" data-target="25">0</span>+</div>
+          <div class="counter-label">Jahre</div>
+        </div>
+        <div class="counter-item">
+          <div class="counter-number"><span class="count" data-target="840">0</span></div>
+          <div class="counter-label">Projekte</div>
+        </div>
+        <div class="counter-item">
+          <div class="counter-number"><span class="count-float" data-target="4.9">0.0</span>★</div>
+          <div class="counter-label">Bewertung</div>
+        </div>
+        <div class="counter-item">
+          <div class="counter-number"><span class="count" data-target="100">0</span>%</div>
+          <div class="counter-label">Eigenleistung</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-right">
+      <div class="img-wrapper img-top">
+        <img src="about_01.png" alt="Garten mit Teich und Lavendel im Sonnenuntergang" />
+      </div>
+      <div class="img-wrapper img-bottom">
+        <img src="about_02.png" alt="Gärtner bei der Arbeit in mediterranem Garten" />
+      </div>
+      <div class="about-quote">
+        <span class="about-quote-star">✦</span>
+        <p>Handwerk das Jahrzehnte überdauert.</p>
+      </div>
+    </div>
+
+  </div>
+  <!-- Botanical: Olivenzweig unten links -->
+  <img
+    src="botanical_olive.png"
+    id="botanical-olive"
+    alt=""
+    aria-hidden="true"
+    style="
+      position:absolute;
+      bottom:0;
+      left:0;
+      width:280px;
+      max-width:22vw;
+      z-index:2;
+      pointer-events:none;
+      user-select:none;
+      object-fit:contain;
+      object-position:bottom left;
+    "
+  />
+
+</section>
+
+<!-- ░░ WAVE: cream → sand ░░ -->
+<div class="wave-divider" style="background:#FFFFFF;">
+  <svg viewBox="0 0 1440 80" preserveAspectRatio="none" height="80">
+    <path fill="#FFFFFF" d="M0,60 C180,20 360,70 540,40 C720,10 900,60 1080,30 C1260,0 1380,50 1440,60 L1440,80 L0,80 Z"/>
+  </svg>
+</div>
+
+<!-- ░░ SECTION 04 — REFERENZEN ░░ -->
+<section id="referenzen" class="grain">
+
+  <div class="referenzen-inner">
+
+    <div class="ref-header">
+      <div class="ref-eyebrow">
+        <span class="ref-eyebrow-line"></span>
+        <span class="ref-eyebrow-text">Ausgewählte Projekte</span>
+      </div>
+      <h2 class="ref-title">Arbeit, die für sich <em>spricht.</em></h2>
+    </div>
+
+    <div class="bento-grid">
+
+      <div class="ref-item bento-a">
+        <img src="service_01.png" alt="Privatgarten München" />
+        <div class="ref-overlay">
+          <div class="ref-label">Privatgarten München</div>
+        </div>
+      </div>
+
+      <div class="ref-item bento-b">
+        <img src="service_02.png" alt="Dachterrasse Stuttgart" />
+        <div class="ref-overlay">
+          <div class="ref-label">Dachterrasse Stuttgart</div>
+        </div>
+      </div>
+
+      <div class="bento-c">
+        <div class="bento-c-num">06+</div>
+        <div class="bento-c-label">Realisierte<br>Projekte</div>
+        <div class="bento-c-arrow"></div>
+      </div>
+
+      <div class="ref-item bento-d">
+        <img src="service_03.png" alt="Pflasterweg Landshut" />
+        <div class="ref-overlay">
+          <div class="ref-label">Naturgarten Landshut</div>
+        </div>
+      </div>
+
+      <div class="ref-item bento-e">
+        <img src="service_06.png" alt="Poolanlage Augsburg" />
+        <div class="ref-overlay">
+          <div class="ref-label">Poolanlage Augsburg</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ░░ WAVE: sand → dark ░░ -->
+<div class="wave-divider" style="background:#FFFFFF;">
+  <svg viewBox="0 0 1440 80" preserveAspectRatio="none" height="80">
+    <path fill="#0a0c08" d="M0,30 C300,70 600,10 900,50 C1100,75 1300,20 1440,30 L1440,80 L0,80 Z"/>
+  </svg>
+</div>
+
+<!-- ATMOSPHAEREN-BREAK -->
+<style>
+#atmo-break{position:relative;width:100%;height:100vh;overflow:hidden;z-index:20;display:flex;align-items:center;justify-content:center;}
+#atmo-bg{position:absolute;inset:0;background-image:url(about_03.png);background-size:cover;background-position:center;transform:scale(1.1);will-change:transform;}
+#atmo-overlay{position:absolute;inset:0;background:rgba(10,12,8,.55);}
+#atmo-content{position:relative;z-index:2;text-align:center;max-width:800px;padding:0 40px;opacity:0;transform:translateY(30px);}
+#atmo-content blockquote{font-family:"Instrument Serif",serif;font-style:italic;font-size:clamp(2rem,4vw,3.8rem);line-height:1.1;color:#f7f3ed;letter-spacing:-.02em;margin-bottom:28px;}
+#atmo-content cite{font-family:"Inter",sans-serif;font-size:10px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:#b8a06a;display:block;}
+</style>
+<section id="atmo-break">
+  <div id="atmo-bg"></div>
+  <div id="atmo-overlay"></div>
+  <div id="atmo-content">
+    <blockquote>&#8220;Ein Garten ist nie fertig &#8212;<br>er wird nur immer mehr er selbst.&#8221;</blockquote>
+    <cite>Ihr Unternehmen &#8212; Philosophie seit 1999</cite>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<style>
+#testimonials{position:relative;width:100%;background:#FFFFFF;z-index:20;padding:120px 24px;}
+.testi-inner{max-width:80rem;margin:0 auto;}
+.testi-eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:60px;justify-content:center;}
+.testi-eyebrow-line{height:1px;background:var(--gold-mid);width:0;}
+.testi-eyebrow-text{font-family:"Inter",sans-serif;font-size:10px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-mid);opacity:0;}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;}
+.testi-item{opacity:0;transform:translateY(24px);}
+.testi-stars{display:flex;gap:4px;margin-bottom:20px;}
+.testi-star{width:14px;height:14px;background:var(--gold);clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);}
+.testi-quote{font-family:"Instrument Serif",serif;font-style:italic;font-size:1.4rem;line-height:1.35;color:#000;margin-bottom:24px;letter-spacing:-.01em;}
+.testi-divider-line{width:32px;height:1px;background:var(--gold-mid);margin-bottom:16px;}
+.testi-name{font-family:"Inter",sans-serif;font-size:.875rem;font-weight:500;color:var(--bark);margin-bottom:2px;}
+.testi-loc{font-family:"Inter",sans-serif;font-size:.75rem;color:var(--muted);letter-spacing:.08em;}
+</style>
+<section id="testimonials" class="grain">
+  <div class="testi-inner">
+    <div class="testi-eyebrow">
+      <span class="testi-eyebrow-line"></span>
+      <span class="testi-eyebrow-text">Was unsere Kunden sagen</span>
+      <span class="testi-eyebrow-line"></span>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-item">
+        <div class="testi-stars"><div class="testi-star"></div><div class="testi-star"></div><div class="testi-star"></div><div class="testi-star"></div><div class="testi-star"></div></div>
+        <p class="testi-quote">&#8220;Unser Garten ist unser Lieblingsort geworden &#8212; und das jeden Tag neu.&#8221;</p>
+        <div class="testi-divider-line"></div>
+        <div class="testi-name">Familie Mueller</div>
+        <div class="testi-loc">Landshut &#183; Privatgarten, 2023</div>
+      </div>
+      <div class="testi-item">
+        <div class="testi-stars"><div class="testi-star"></div><div class="testi-star"></div><div class="testi-star"></div><div class="testi-star"></div><div class="testi-star"></div></div>
+        <p class="testi-quote">&#8220;Von der Planung bis zur Uebergabe &#8212; professionell, praezise und mit echtem Herzblut.&#8221;</p>
+        <div class="testi-divider-line"></div>
+        <div class="testi-name">Thomas Baier</div>
+        <div class="testi-loc">Muenchen &#183; Terrassenprojekt, 2024</div>
+      </div>
+      <div class="testi-item">
+        <div class="testi-stars"><div class="testi-star"></div><div class="testi-star"></div><div class="testi-star"></div><div class="testi-star"></div><div class="testi-star"></div></div>
+        <p class="testi-quote">&#8220;Die Natursteinmauer und der Weg haben unser Grundstueck komplett verwandelt.&#8221;</p>
+        <div class="testi-divider-line"></div>
+        <div class="testi-name">Sabine Hofmann</div>
+        <div class="testi-loc">Regensburg &#183; Gartengestaltung, 2024</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WAVE sand to moss -->
+<div class="wave-divider" style="background:#FFFFFF;">
+  <svg viewBox="0 0 1440 80" preserveAspectRatio="none" height="80">
+    <path fill="#1C2B1F" d="M0,30 C300,70 600,10 900,50 C1100,75 1300,20 1440,30 L1440,80 L0,80 Z"/>
+  </svg>
+</div>
+
+<!-- ░░ SECTION 05 — PROZESS ░░ -->
+<style>
+  #prozess{position:relative;width:100%;background:var(--moss);z-index:20;padding:140px 24px 160px;}
+  .prozess-inner{max-width:72rem;margin:0 auto;}
+  .prozess-eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:32px;justify-content:center;}
+  .prozess-eyebrow-line{height:1px;background:var(--gold);width:0;}
+  .prozess-eyebrow-text{font-family:'Inter',sans-serif;font-size:10px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);opacity:0;}
+  .prozess-title{font-family:'Instrument Serif',serif;font-size:clamp(2.8rem,5vw,5rem);line-height:.95;color:var(--cream);text-align:center;margin-bottom:80px;}
+  .steps-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;}
+  .step-cell{position:relative;padding:60px;overflow:hidden;opacity:0;transform:scale(.96);}
+  .step-cell:nth-child(1){background:var(--bark);}
+  .step-cell:nth-child(2){background:var(--moss-mid);}
+  .step-cell:nth-child(3){background:var(--moss-mid);}
+  .step-cell:nth-child(4){background:var(--bark);}
+  .step-bg-num{position:absolute;bottom:-10px;right:-10px;font-family:'Instrument Serif',serif;font-size:18vw;line-height:1;color:var(--gold);opacity:.05;pointer-events:none;}
+  .step-accent-line{width:3px;height:0;background:var(--gold);margin-bottom:28px;display:block;}
+  .step-num-label{font-family:'Inter',sans-serif;font-size:10px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;display:block;}
+  .step-title{font-family:'Instrument Serif',serif;font-size:clamp(2rem,2.8vw,2.8rem);line-height:1.05;color:var(--cream);margin-bottom:16px;}
+  .step-desc{font-family:'Inter',sans-serif;font-size:1rem;color:var(--muted);line-height:1.65;max-width:320px;}
+  .step-icon-wrap{position:absolute;top:48px;right:48px;width:28px;height:28px;opacity:.5;}
+  .icon-circle{width:28px;height:28px;border:1.5px solid var(--cream);border-radius:50%;}
+  .icon-square{width:24px;height:24px;border:1.5px solid var(--cream);margin:2px;}
+  .icon-diamond{width:18px;height:18px;border:1.5px solid var(--cream);transform:rotate(45deg);margin:5px;}
+  .icon-cross{position:relative;width:28px;height:28px;}
+  .icon-cross::before,.icon-cross::after{content:'';position:absolute;background:var(--cream);}
+  .icon-cross::before{width:1.5px;height:100%;left:50%;transform:translateX(-50%);}
+  .icon-cross::after{width:100%;height:1.5px;top:50%;transform:translateY(-50%);}
+</style>
+<section id="prozess" class="grain grain-dark">
+  <!-- Botanical: Blume klein oben rechts -->
+  <img
+    src="botanical_rose.png"
+    id="botanical-rose-prozess"
+    alt=""
+    aria-hidden="true"
+    style="
+      position:absolute;
+      top:0;
+      right:0;
+      width:180px;
+      max-width:14vw;
+      z-index:2;
+      pointer-events:none;
+      user-select:none;
+      object-fit:contain;
+      object-position:top right;
+      mix-blend-mode:screen;
+      opacity:0.85;
+    "
+  />
+  <div class="prozess-inner">
+    <div class="prozess-eyebrow">
+      <span class="prozess-eyebrow-line"></span>
+      <span class="prozess-eyebrow-text">Wie wir arbeiten</span>
+      <span class="prozess-eyebrow-line" style="transform:scaleX(-1)"></span>
+    </div>
+    <h2 class="prozess-title">Vier Schritte zu Ihrem Garten.</h2>
+    <div class="steps-grid">
+      <div class="step-cell"><div class="step-bg-num">01</div><div class="step-icon-wrap"><div class="icon-circle"></div></div><span class="step-accent-line"></span><span class="step-num-label">01 — Erstgespräch</span><h3 class="step-title">Wir hören zu,<br>bevor wir skizzieren.</h3><p class="step-desc">Ihr Traum steht am Anfang. Wir stellen die richtigen Fragen — und hören wirklich zu.</p></div>
+      <div class="step-cell"><div class="step-bg-num">02</div><div class="step-icon-wrap"><div class="icon-square"></div></div><span class="step-accent-line"></span><span class="step-num-label">02 — Konzeptphase</span><h3 class="step-title">Ihr Traum wird zur<br>maßgefertigten Planung.</h3><p class="step-desc">Detaillierte Entwürfe, Materialauswahl, Zeitplan. Alles auf Sie zugeschnitten.</p></div>
+      <div class="step-cell"><div class="step-bg-num">03</div><div class="step-icon-wrap"><div class="icon-diamond"></div></div><span class="step-accent-line"></span><span class="step-num-label">03 — Umsetzung</span><h3 class="step-title">Präzises Handwerk.<br>Eingehaltene Versprechen.</h3><p class="step-desc">Unser erfahrenes Team arbeitet sorgfältig, sauber und termingerecht.</p></div>
+      <div class="step-cell"><div class="step-bg-num">04</div><div class="step-icon-wrap"><div class="icon-cross"></div></div><span class="step-accent-line"></span><span class="step-num-label">04 — Übergabe</span><h3 class="step-title">Der Moment, auf den<br>wir hingearbeitet haben.</h3><p class="step-desc">Sie erhalten Ihren neuen Lebensraum — und wir bleiben als Partner an Ihrer Seite.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="wave-divider" style="background:var(--moss);"><svg viewBox="0 0 1440 80" preserveAspectRatio="none" height="80"><path fill="#0F0D0A" d="M0,50 C200,10 400,70 600,40 C800,10 1000,60 1200,30 C1320,15 1400,50 1440,50 L1440,80 L0,80 Z"/></svg></div>
+
+<!-- ░░ SECTION 06 — KONTAKT ░░ -->
+<style>
+  #kontakt{position:relative;width:100%;background:var(--bark);color:#fff;padding:140px 24px 160px;overflow:hidden;z-index:20;}
+  .kontakt-mesh{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+  .mesh-1,.mesh-2{position:absolute;border-radius:50%;filter:blur(80px);}
+  .mesh-1{width:60vw;height:60vw;background:radial-gradient(circle,rgba(74,93,78,.22) 0%,transparent 70%);top:-20%;left:-20%;animation:meshFloat 10s infinite alternate ease-in-out;}
+  .mesh-2{width:50vw;height:50vw;background:radial-gradient(circle,rgba(139,115,85,.18) 0%,transparent 70%);bottom:-10%;right:-10%;animation:meshFloat 8s infinite alternate ease-in-out;animation-delay:-4s;}
+  .kontakt-photo-bg{position:absolute;inset:0;background-image:url(about_04.png);background-size:cover;background-position:center top;opacity:.12;z-index:0;pointer-events:none;}
+  .kontakt-inner{position:relative;z-index:1;max-width:80rem;margin:0 auto;display:flex;gap:80px;align-items:flex-start;}
+  .kontakt-left,.kontakt-right{flex:1;}
+  .kontakt-eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:32px;}
+  .kontakt-eyebrow-line{height:1px;background:var(--gold);width:0;}
+  .kontakt-eyebrow-text{font-family:'Inter',sans-serif;font-size:10px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);opacity:0;}
+  .kontakt-headline{font-family:'Instrument Serif',serif;font-size:clamp(3.5rem,7vw,7rem);line-height:.95;font-weight:400;color:var(--cream);margin-bottom:24px;}
+  .kontakt-headline em{color:var(--gold);font-style:italic;}
+  .kontakt-subline{font-family:'Inter',sans-serif;font-size:1.05rem;color:var(--muted);max-width:380px;line-height:1.6;margin-bottom:56px;}
+  .kontakt-info{display:flex;flex-direction:column;gap:20px;}
+  .info-row{display:flex;align-items:center;gap:16px;font-family:'Inter',sans-serif;font-size:.95rem;color:var(--cream);}
+  .info-icon{width:20px;height:20px;flex-shrink:0;position:relative;opacity:.6;transition:opacity .2s;}
+  .info-row:hover .info-icon{opacity:1;}
+  .icon-phone::before{content:'';position:absolute;width:14px;height:14px;border:1.5px solid var(--gold);border-radius:50%;top:0;left:3px;}
+  .icon-phone::after{content:'';position:absolute;width:1.5px;height:8px;background:var(--gold);bottom:0;left:9px;transform:rotate(30deg);}
+  .icon-mail::before{content:'';position:absolute;width:18px;height:12px;border:1.5px solid var(--gold);top:4px;left:1px;border-radius:1px;}
+  .icon-mail::after{content:'';position:absolute;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:6px solid var(--gold);top:4px;left:1px;}
+  .icon-pin::before{content:'';position:absolute;width:14px;height:14px;border:1.5px solid var(--gold);border-radius:50% 50% 50% 0;transform:rotate(-45deg);top:0;left:3px;}
+  .kontakt-form{display:flex;flex-direction:column;gap:36px;}
+  .input-group{position:relative;width:100%;}
+  .input-group input,.input-group textarea{width:100%;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,.15);color:var(--cream);font-family:'Inter',sans-serif;font-size:1rem;padding:12px 0;outline:none;transition:border-color .3s;}
+  .input-group textarea{resize:none;}
+  .input-group input:focus,.input-group textarea:focus{border-bottom-color:var(--gold);}
+  .input-group label{position:absolute;top:12px;left:0;font-family:'Inter',sans-serif;font-size:1rem;color:var(--muted);pointer-events:none;transition:all .3s cubic-bezier(.25,1,.5,1);}
+  .input-group input:focus~label,.input-group input:valid~label,.input-group textarea:focus~label,.input-group textarea:valid~label{top:-18px;font-size:.72rem;color:var(--gold);}
+  .submit-row{display:flex;align-items:center;gap:20px;margin-top:8px;}
+  .submit-btn{background:linear-gradient(135deg,var(--green) 0%,var(--gold-mid) 100%);color:var(--cream);border:none;border-radius:9999px;padding:18px 48px;font-family:'Inter',sans-serif;font-size:1rem;cursor:none;transition:all .3s ease;letter-spacing:.03em;}
+  .submit-btn:hover{transform:scale(1.03);box-shadow:0 8px 32px rgba(139,115,85,.4);}
+  .submit-arrow{font-family:'Inter',sans-serif;font-size:.875rem;color:var(--muted);transition:transform .3s,color .3s;}
+  .submit-btn:hover+.submit-arrow{transform:translateX(6px);color:var(--gold);}
+</style>
+<section id="kontakt" class="grain grain-dark">
+  <div class="kontakt-mesh"><div class="kontakt-photo-bg"></div><div class="mesh-1"></div><div class="mesh-2"></div></div>
+  <div class="kontakt-inner">
+    <div class="kontakt-left">
+      <div class="kontakt-eyebrow"><span class="kontakt-eyebrow-line"></span><span class="kontakt-eyebrow-text">Lassen Sie uns sprechen</span></div>
+      <h2 class="kontakt-headline">Bereit für Ihren<br><em>Traumgarten?</em></h2>
+      <p class="kontakt-subline">Kostenloses Erstgespräch — ohne Druck, ohne Versprechen. Nur gute Ideen.</p>
+      <div class="kontakt-info">
+        <div class="info-row"><div class="info-icon icon-phone"></div><span>0871 / 123 456 78</span></div>
+        <div class="info-row"><div class="info-icon icon-mail"></div><span>info@ihr-unternehmen.de</span></div>
+        <div class="info-row"><div class="info-icon icon-pin"></div><span>Musterstraße 1, 84030 Landshut</span></div>
+      </div>
+    </div>
+    <div class="kontakt-right">
+      <form class="kontakt-form" onsubmit="event.preventDefault()">
+        <div class="input-group"><input type="text" id="cname" name="name" required/><label for="cname">Ihr Name</label></div>
+        <div class="input-group"><input type="email" id="cemail" name="email" required/><label for="cemail">E-Mail Adresse</label></div>
+        <div class="input-group"><input type="tel" id="cphone" name="phone"/><label for="cphone">Telefon (optional)</label></div>
+        <div class="input-group"><textarea id="cmsg" name="message" rows="4" required></textarea><label for="cmsg">Wie können wir helfen?</label></div>
+        <div class="submit-row"><button type="submit" class="submit-btn">Nachricht senden</button><span class="submit-arrow">→</span></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<div class="wave-divider" style="background:var(--bark);"><svg viewBox="0 0 1440 60" preserveAspectRatio="none" height="60"><path fill="#FFFFFF" d="M0,30 C360,60 720,0 1080,30 C1260,45 1380,20 1440,30 L1440,60 L0,60 Z"/></svg></div>
+
+<!-- ░░ SECTION 07 — FOOTER ░░ -->
+<style>
+  #footer{position:relative;background:#FFFFFF;z-index:20;padding:80px 24px 40px;opacity:0;transform:translateY(30px);}
+  .footer-inner{max-width:80rem;margin:0 auto;}
+  .footer-top{display:grid;grid-template-columns:30% 40% 30%;gap:40px;padding-bottom:60px;border-bottom:1px solid rgba(0,0,0,0.08);}
+  .footer-logo{font-family:'Instrument Serif',serif;font-size:1.6rem;letter-spacing:-.025em;color:#000;text-decoration:none;line-height:1;}
+  .footer-logo sup{font-size:.45em;vertical-align:super;}
+  .footer-tagline{font-family:'Inter',sans-serif;font-size:.8rem;font-weight:500;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-top:8px;display:block;}
+  .footer-nav-group{display:flex;gap:60px;}
+  .footer-nav-col h4{font-family:'Inter',sans-serif;font-size:10px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-mid);margin-bottom:16px;}
+  .footer-nav-col ul{list-style:none;display:flex;flex-direction:column;gap:10px;}
+  .footer-nav-col a{font-family:'Inter',sans-serif;font-size:.875rem;color:var(--gray);text-decoration:none;transition:color .2s;}
+  .footer-nav-col a:hover{color:#000;}
+  .footer-social h4{font-family:'Inter',sans-serif;font-size:10px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-mid);margin-bottom:16px;}
+  .social-icons{display:flex;gap:12px;margin-bottom:32px;}
+  .social-icon{width:36px;height:36px;border:1px solid var(--sand);display:flex;align-items:center;justify-content:center;cursor:none;transition:border-color .2s,background .2s;}
+  .social-icon:hover{border-color:var(--gold-mid);background:rgba(0,0,0,0.04);}
+  .social-icon-inner{width:14px;height:14px;border:1px solid var(--gray);}
+  .newsletter-row{display:flex;align-items:center;}
+  .newsletter-input{background:transparent;border:none;border-bottom:1px solid rgba(0,0,0,0.12);font-family:'Inter',sans-serif;font-size:.875rem;color:#000;padding:8px 0;outline:none;flex:1;transition:border-color .2s;}
+  .newsletter-input:focus{border-bottom-color:var(--gold-mid);}
+  .newsletter-input::placeholder{color:var(--muted);}
+  .newsletter-btn{background:none;border:none;color:var(--gold-mid);font-family:'Inter',sans-serif;font-size:1rem;cursor:none;padding:8px 0 8px 12px;transition:transform .2s;}
+  .newsletter-btn:hover{transform:translateX(4px);}
+  .footer-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:28px;}
+  .footer-copy{font-family:'Inter',sans-serif;font-size:.8rem;color:var(--muted);}
+  .footer-legal{display:flex;gap:24px;}
+  .footer-legal a{font-family:'Inter',sans-serif;font-size:.8rem;color:var(--muted);text-decoration:none;transition:color .2s;}
+  .footer-legal a:hover{color:#000;}
+</style>
+<footer id="footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div><a href="#" class="footer-logo">Ihr Unternehmen<sup>®</sup></a><span class="footer-tagline">Garten & Landschaftsbau seit 1999</span></div>
+      <div class="footer-nav-group">
+        <div class="footer-nav-col"><h4>Leistungen</h4><ul><li><a href="#">Gartengestaltung</a></li><li><a href="#">Terrassenbau</a></li><li><a href="#">Pflasterarbeiten</a></li><li><a href="#">Bewässerung</a></li><li><a href="#">Gehölzschnitt</a></li><li><a href="#">Poolanlagen</a></li></ul></div>
+        <div class="footer-nav-col"><h4>Unternehmen</h4><ul><li><a href="#">Über uns</a></li><li><a href="#">Referenzen</a></li><li><a href="#">Prozess</a></li><li><a href="#">Kontakt</a></li></ul></div>
+      </div>
+      <div class="footer-social"><h4>Folgen Sie uns</h4><div class="social-icons"><div class="social-icon"><div class="social-icon-inner"></div></div><div class="social-icon"><div class="social-icon-inner" style="border-radius:4px"></div></div><div class="social-icon"><div class="social-icon-inner" style="border-radius:50%"></div></div></div><div class="newsletter-row"><input class="newsletter-input" type="email" placeholder="Newsletter abonnieren"/><button class="newsletter-btn">→</button></div></div>
+    </div>
+    <div class="footer-bottom"><span class="footer-copy">© 2025 Ihr Unternehmen GmbH — Alle Rechte vorbehalten</span><div class="footer-legal"><a href="#">Impressum</a><a href="#">Datenschutz</a><a href="#">AGB</a></div></div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+<script>
+(function(){const i1=['Gartengestaltung','Terrassenbau','Pflasterarbeiten','Bewässerung','Gehölzschnitt','Poolanlagen'],i2=['Seit 1999','Landshut','Bayern','840 Projekte','100% Eigenleistung','4.9 Sterne'];function b(items,el){let h='';for(let i=0;i<4;i++)items.forEach(item=>{h+=`<span class="marquee-item">${item}</span><span class="marquee-item marquee-sep">✦</span>`;});el.innerHTML=h;}b(i1,document.getElementById('mq1'));b(i2,document.getElementById('mq2'));})();
+
+const lenis=new Lenis({duration:1.4,easing:t=>Math.min(1,1.001-Math.pow(2,-10*t)),lerp:.08,smoothWheel:true});
+function raf(t){lenis.raf(t);requestAnimationFrame(raf);}requestAnimationFrame(raf);
+
+gsap.registerPlugin(ScrollTrigger);
+lenis.on('scroll',ScrollTrigger.update);
+gsap.ticker.add(t=>lenis.raf(t*1000));
+gsap.ticker.lagSmoothing(0);
+
+gsap.to('#progress-bar',{width:'100%',ease:'none',scrollTrigger:{trigger:document.body,start:'top top',end:'bottom bottom',scrub:.1}});
+
+const dot=document.getElementById('cursor-dot'),ring=document.getElementById('cursor-ring');
+let rx=0,ry=0,cx=0,cy=0;
+document.addEventListener('mousemove',e=>{cx=e.clientX;cy=e.clientY;dot.style.left=cx+'px';dot.style.top=cy+'px';document.body.classList.toggle('cursor-hover',!!e.target.closest('a,button'));});
+(function ar(){rx+=(cx-rx)*.11;ry+=(cy-ry)*.11;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(ar);})();
+
+['leistungen','prozess','kontakt'].forEach(id=>{const el=document.getElementById(id);if(!el)return;ScrollTrigger.create({trigger:el,start:'top 50%',end:'bottom 50%',onEnter:()=>document.body.classList.add('cursor-dark','page-dark'),onLeave:()=>document.body.classList.remove('cursor-dark','page-dark'),onEnterBack:()=>document.body.classList.add('cursor-dark','page-dark'),onLeaveBack:()=>document.body.classList.remove('cursor-dark','page-dark')});});
+
+const secs=['container','leistungen','about','referenzen','prozess','kontakt'],nums=['01','02','03','04','05','06'],dots=document.querySelectorAll('.nav-dot'),pn=document.getElementById('page-num');
+secs.forEach((id,i)=>{const el=document.getElementById(id);if(!el)return;ScrollTrigger.create({trigger:el,start:'top 60%',end:'bottom 40%',onEnter:()=>setA(i),onEnterBack:()=>setA(i)});});
+function setA(i){dots.forEach((d,j)=>d.classList.toggle('active',j===i));pn.textContent=nums[i]+' / 06';}
+
+document.querySelectorAll('.leistung-title').forEach(t=>{const tx=t.innerText;t.innerHTML='';[...tx].forEach(c=>{const s=document.createElement('span');s.className='char';s.innerText=c===' '?'\u00A0':c;t.appendChild(s);});});
+
+const panels=gsap.utils.toArray('.leistung-panel');
+const sTween=gsap.to(panels,{xPercent:-100*(panels.length-1),ease:'none',scrollTrigger:{trigger:'#leistungen',pin:true,scrub:1,end:'+=4500'}});
+
+panels.forEach((panel,i)=>{
+  const chars=panel.querySelectorAll('.char'),desc=panel.querySelector('.leistung-desc'),el=panel.querySelector('.leistung-eyebrow-line'),et=panel.querySelector('.leistung-eyebrow-text'),num=panel.querySelector('.leistung-number');
+  const tr=i===0?{trigger:'#leistungen',start:'top 60%'}:{trigger:panel,containerAnimation:sTween,start:'left 70%',toggleActions:'play none none reverse'};
+  const tl=gsap.timeline({scrollTrigger:tr});
+  tl.to(el,{width:40,duration:.5,ease:'power2.out'}).to(et,{opacity:1,duration:.4},'-=.3').to(chars,{y:0,opacity:1,duration:.7,stagger:.04,ease:'power3.out'},'-=.2').to(desc,{opacity:1,x:0,duration:.7,ease:'power3.out'},'-=.4').to(num,{opacity:.16,duration:.6},'-=.6');
+  ScrollTrigger.create({trigger:panel,containerAnimation:sTween,start:'left 60%',onEnter:()=>panel.classList.add('is-active'),onLeave:()=>panel.classList.remove('is-active'),onEnterBack:()=>panel.classList.add('is-active'),onLeaveBack:()=>panel.classList.remove('is-active')});
+});
+ScrollTrigger.create({trigger:'#leistungen',start:'top top',onEnter:()=>gsap.to('#scroll-hint-h',{opacity:0,duration:.5,delay:.5})});
+
+const aEl=document.querySelector('.about-eyebrow-line'),aEt=document.querySelector('.about-eyebrow-text');
+gsap.timeline({scrollTrigger:{trigger:'#about',start:'top 75%'}})
+  .to(aEl,{width:40,duration:.5,ease:'power2.out'}).to(aEt,{opacity:1,duration:.4},'-=.3')
+  .to('.about-headline .line',{y:0,opacity:1,duration:1,stagger:.15,ease:'power4.out'},'-=.2')
+  .to('.about-body',{y:0,opacity:1,duration:1,ease:'power3.out'},'-=.6')
+  .to('.about-quote',{y:0,opacity:1,duration:.8,ease:'power3.out'},'-=.4');
+
+gsap.to('.img-bottom',{y:0,ease:'none',scrollTrigger:{trigger:'.about-right',start:'top bottom',end:'center center',scrub:true}});
+gsap.to('.botanical-leaf',{rotate:32,ease:'none',scrollTrigger:{trigger:'#about',start:'top bottom',end:'bottom top',scrub:true}});
+
+document.querySelectorAll('.count').forEach(el=>{const t=parseInt(el.dataset.target);ScrollTrigger.create({trigger:'.about-counters',start:'top 85%',once:true,onEnter:()=>gsap.to(el,{innerHTML:t,duration:2,snap:{innerHTML:1},ease:'power2.out'})});});
+document.querySelectorAll('.count-float').forEach(el=>{const t=parseFloat(el.dataset.target);ScrollTrigger.create({trigger:'.about-counters',start:'top 85%',once:true,onEnter:()=>{const o={val:0};gsap.to(o,{val:t,duration:2,ease:'power2.out',onUpdate:()=>el.innerHTML=o.val.toFixed(1)});}});});
+
+gsap.timeline({scrollTrigger:{trigger:'#referenzen',start:'top 80%'}})
+  .to('.ref-eyebrow-line',{width:40,duration:.5,ease:'power2.out'}).to('.ref-eyebrow-text',{opacity:1,duration:.4},'-=.3');
+
+gsap.utils.toArray('.ref-item').forEach((item,i)=>{gsap.to(item,{opacity:1,y:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:item,start:'top 85%'},delay:i*.1});});
+
+gsap.timeline({scrollTrigger:{trigger:'#prozess',start:'top 80%'}})
+  .to('.prozess-eyebrow-line',{width:40,duration:.5,stagger:.1,ease:'power2.out'}).to('.prozess-eyebrow-text',{opacity:1,duration:.4},'-=.3');
+
+gsap.utils.toArray('.step-cell').forEach((cell,i)=>{
+  const al=cell.querySelector('.step-accent-line');
+  gsap.timeline({scrollTrigger:{trigger:cell,start:'top 80%'}})
+    .to(cell,{opacity:1,scale:1,duration:.8,ease:'power3.out',delay:i*.12})
+    .to(al,{height:40,duration:.6,ease:'power2.out'},'-=.5');
+});
+
+gsap.timeline({scrollTrigger:{trigger:'#kontakt',start:'top 75%'}})
+  .to('.kontakt-eyebrow-line',{width:40,duration:.5,ease:'power2.out'}).to('.kontakt-eyebrow-text',{opacity:1,duration:.4},'-=.3')
+  .from('.kontakt-headline',{y:30,opacity:0,duration:1,ease:'power3.out'},'-=.2')
+  .from('.kontakt-subline',{y:20,opacity:0,duration:.8,ease:'power3.out'},'-=.6')
+  .from('.info-row',{y:15,opacity:0,duration:.6,stagger:.1,ease:'power3.out'},'-=.4')
+  .from('.input-group,.submit-row',{y:20,opacity:0,duration:.7,stagger:.08,ease:'power3.out'},'-=.3');
+
+gsap.to('#footer',{opacity:1,y:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:'#footer',start:'top 90%'}});
+
+gsap.timeline()
+  .from('#logo',{y:-20,opacity:0,duration:.6,ease:'power3.out',delay:.2})
+  .from('#nav-links a',{opacity:0,duration:.5,stagger:.07,ease:'power2.out'},'-=.3')
+  .from('#nav-cta',{opacity:0,scale:.95,duration:.4,ease:'power2.out'},'-=.2');
+
+(function(){
+  const video=document.getElementById('bg-video'),FADE=.5;let raf=null;
+  function tick(){if(!video.duration||isNaN(video.duration)){raf=requestAnimationFrame(tick);return;}const ct=video.currentTime,dur=video.duration;let op=1;if(ct<FADE)op=ct/FADE;else if(ct>dur-FADE)op=(dur-ct)/FADE;video.style.opacity=Math.max(0,Math.min(1,op));raf=requestAnimationFrame(tick);}
+  video.addEventListener('ended',()=>{video.style.opacity=0;setTimeout(()=>{video.currentTime=0;video.play().catch(()=>{});},100);});
+  video.addEventListener('canplay',()=>{video.play().catch(()=>{});if(!raf)raf=requestAnimationFrame(tick);});
+  video.addEventListener('play',()=>{if(!raf)raf=requestAnimationFrame(tick);});
+  video.load();
+})();
+
+// ATMOSPHAEREN-BREAK parallax
+gsap.to('#atmo-bg',{scale:1,ease:'none',scrollTrigger:{trigger:'#atmo-break',start:'top bottom',end:'bottom top',scrub:true}});
+gsap.to('#atmo-content',{opacity:1,y:0,duration:1.2,ease:'power3.out',scrollTrigger:{trigger:'#atmo-break',start:'top 60%'}});
+
+// TESTIMONIALS
+var tEyeL=document.querySelectorAll('.testi-eyebrow-line'),tEyeT=document.querySelector('.testi-eyebrow-text');
+if(tEyeL.length){
+  gsap.timeline({scrollTrigger:{trigger:'#testimonials',start:'top 80%'}})
+    .to(tEyeL,{width:40,duration:.5,stagger:.1,ease:'power2.out'})
+    .to(tEyeT,{opacity:1,duration:.4},'-=.3');
+}
+gsap.utils.toArray('.testi-item').forEach(function(item,i){
+  gsap.to(item,{opacity:1,y:0,duration:.9,ease:'power3.out',delay:i*.15,scrollTrigger:{trigger:'#testimonials',start:'top 75%'}});
+});
+
+// Nav dot count update for new sections
+ScrollTrigger.create({trigger:'#atmo-break',start:'top 60%',end:'bottom 40%',onEnter:function(){},onEnterBack:function(){}});
+
+
+// ── Botanical Parallax ──
+(function(){
+  var items = [
+    { id:'botanical-olive', speed: 0.10, dir:  1 },
+    { id:'botanical-rose',  speed: 0.08, dir: -1 },
+  ];
+  items.forEach(function(item){
+    var el = document.getElementById(item.id);
+    if(!el) return;
+    if(item.blend) el.style.mixBlendMode = item.blend;
+    gsap.to(el, {
+      y: function(){ return item.dir * 40 * item.speed * 100; },
+      ease: 'none',
+      scrollTrigger: {
+        trigger: el.closest('section, #container, div'),
+        start: 'top bottom',
+        end: 'bottom top',
+        scrub: true,
+        onUpdate: function(self){
+          var progress = self.progress;
+          var range = 50;
+          el.style.transform = 'translateY(' + (item.dir * (progress - 0.5) * range) + 'px)';
+        }
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
